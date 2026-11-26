@@ -111,6 +111,8 @@ f.addEventListener('submit',async(ev)=>{
   }catch(e){ try{localStorage.removeItem(CLAVE);}catch(_){} err.textContent='Frase incorrecta.'; b.disabled=false; b.textContent='Entrar'; }
 });
 (async()=>{
+  if(location.protocol==='http:'&&!/^(localhost|127[.]0[.]0[.]1)$/.test(location.hostname)){ location.replace('https://'+location.host+location.pathname); return; }
+  if(!(window.crypto&&crypto.subtle)){ f.hidden=false; b.disabled=true; err.textContent='Este navegador no permite abrir la página de forma segura. Use la dirección https://'+location.host; return; }
   let guardada=null; try{guardada=localStorage.getItem(CLAVE);}catch(e){}
   if(guardada){
     try{ const key=await crypto.subtle.importKey('raw',b64(guardada),{name:'AES-GCM'},false,['decrypt']); await abrir(key); return; }
